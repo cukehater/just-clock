@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>탁상시계</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:fixed;inset:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#clock{position:absolute;left:50%;top:50%;width:0;height:0}
+#clock img{position:absolute;transform-origin:50% 94%}
+.digit img{width:100%;height:100%;left:0;top:0;opacity:0}
+.digit{position:absolute}
+.digit .dot{width:34px;height:34px;left:calc(50% - 17px);top:80%;transform-origin:50% 50%}
+@keyframes mOut{0%{opacity:1;transform:scale(1,1)}45%{opacity:1;transform:scale(1.1,.74)}99%{opacity:1;transform:scale(1.2,.1)}100%{opacity:0;transform:scale(1.2,.1)}}
+@keyframes mIn{0%{opacity:0;transform:scale(1.2,.1)}1%{opacity:1;transform:scale(1.2,.1)}28%{transform:translateY(-22px) rotate(-5deg) scale(.84,1.14)}46%{transform:translateY(0) rotate(2deg) scale(1.12,.84)}62%{transform:translateY(-5px) rotate(-1deg) scale(.95,1.06)}78%{transform:scale(1.04,.96)}90%{transform:scale(.99,1.01)}100%{opacity:1;transform:scale(1,1)}}
+@keyframes nudgeA{0%,22%{transform:scale(1,1)}42%{transform:rotate(-3deg) scale(.95,1.04)}62%{transform:rotate(2deg) scale(1.03,.97)}82%{transform:rotate(-.6deg) scale(.99,1.01)}100%{transform:scale(1,1)}}
+@keyframes nudgeB{0%,22%{transform:scale(1,1)}42%{transform:rotate(3deg) scale(.95,1.04)}62%{transform:rotate(-2deg) scale(1.03,.97)}82%{transform:rotate(.6deg) scale(.99,1.01)}100%{transform:scale(1,1)}}
+@keyframes popA0{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(-84.0px,-100px) scale(1)}100%{opacity:0;transform:translate(-112px,20.0px) scale(0.25)}}
+@keyframes popA1{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(-54.0px,-190px) scale(0.72)}100%{opacity:0;transform:translate(-72px,11.0px) scale(0.18)}}
+@keyframes popA2{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(7.5px,-250px) scale(0.55)}100%{opacity:0;transform:translate(10px,5.0px) scale(0.14)}}
+@keyframes popA3{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(55.5px,-200px) scale(0.8)}100%{opacity:0;transform:translate(74px,10.0px) scale(0.20)}}
+@keyframes popA4{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(87.0px,-92px) scale(0.62)}100%{opacity:0;transform:translate(116px,20.799999999999997px) scale(0.15)}}
+@keyframes popB0{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(-84.0px,-100px) scale(1)}100%{opacity:0;transform:translate(-112px,20.0px) scale(0.25)}}
+@keyframes popB1{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(-54.0px,-190px) scale(0.72)}100%{opacity:0;transform:translate(-72px,11.0px) scale(0.18)}}
+@keyframes popB2{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(7.5px,-250px) scale(0.55)}100%{opacity:0;transform:translate(10px,5.0px) scale(0.14)}}
+@keyframes popB3{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(55.5px,-200px) scale(0.8)}100%{opacity:0;transform:translate(74px,10.0px) scale(0.20)}}
+@keyframes popB4{0%{opacity:0;transform:translate(0,0) scale(.2)}8%{opacity:1}45%{opacity:1;transform:translate(87.0px,-92px) scale(0.62)}100%{opacity:0;transform:translate(116px,20.799999999999997px) scale(0.15)}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="clock">
+    <div id="time" role="img"></div>
+  </div>
+</main>
+<script>
+const DIR = 'assets/digits/';
+const stage = document.getElementById('stage');
+const clock = document.getElementById('clock');
+const time = document.getElementById('time');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const img = (src, cls = '') => Object.assign(new Image(), { src: DIR + src, alt: '', className: cls });
+
+const slots = [0, 1, 2, 3].map((i) => {
+  const el = document.createElement('div');
+  const set = i < 2 ? 'h' : 'm';
+  el.className = 'digit';
+  const digits = Array.from({ length: 10 }, (_, n) => img(set + n + '.webp'));
+  const dots = Array.from({ length: 5 }, () => img(set + '-dot.png', 'dot'));
+  el.append(...digits, ...dots);
+  time.append(el);
+  return { el, digits, dots };
+});
+const colon = [0, 1].map(() => { const c = img('h-dot.png'); c.style.width = c.style.height = '44px'; time.append(c); return c; });
+
+/* 첫 전환이 깜빡이지 않게 미리 디코딩한다. 실패해도 이미지는 평소처럼 표시된다. */
+slots.forEach(({ digits }) => digits.forEach((el) => el.decode().catch(() => {})));
+
+/* 좌표는 화면 중앙이 원점이고, 숫자 이미지 상자(208 x 358) 기준이다. */
+function layout(safeW) {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const landscape = w > h;
+  const scale = landscape ? Math.min(safeW / 726, h / 390) : Math.min((w - 24) / 366, h / 844);
+  const k = landscape ? 160 / 180 : 1;
+  const xs = landscape ? [-351, -187, 27, 191] : [-183, 3, -183, 3];
+  const ys = landscape ? [-152, -152, -152, -152] : [-337, -337, 7, 7];
+  slots.forEach(({ el }, i) => Object.assign(el.style, {
+    left: xs[i] - 14 * k + 'px', top: ys[i] - 14 * k + 'px', width: 208 * k + 'px', height: 358 * k + 'px',
+  }));
+  colon.forEach((c, i) => Object.assign(c.style, { display: landscape ? 'block' : 'none', left: '-22px', top: [-80, 24][i] + 'px' }));
+  clock.style.transform = `scale(${scale})`;
+}
+/* innerWidth는 화면을 확대하면 바뀌므로 요소 크기를 잰다. contentRect는 좌우 안전 영역을 뺀 폭이다. */
+new ResizeObserver(([entry]) => layout(entry.contentRect.width)).observe(stage);
+
+let now = null, flip = 0;
+function show(next, animate) {
+  const old = now ?? next;
+  const move = animate && next !== old && !reduce.matches;
+  const ab = ++flip % 2 ? 'A' : 'B';  /* 이름을 번갈아 써서 같은 애니메이션도 다시 시작되게 한다 */
+  let wait = 0;
+  for (let s = 3; s >= 0; s--) {
+    const changed = next[s] !== old[s];
+    const d = changed ? wait : 0;
+    if (changed) wait += 90;
+    slots[s].digits.forEach((el, n) => {
+      const on = next[s] === String(n), was = old[s] === String(n);
+      el.style.opacity = on ? 1 : 0;
+      el.style.animation = !move ? 'none'
+        : changed && on ? `mIn 1050ms ${d + 260}ms ease-in-out both`
+        : changed && was ? `mOut 280ms ${d}ms ease-in both`
+        : on ? `nudge${ab} 1100ms ease-in-out` : 'none';
+    });
+    slots[s].dots.forEach((el, j) => {
+      el.style.animation = move && changed ? `pop${ab}${j} 760ms ${d + 270 + j * 18}ms ease-out both` : 'none';
+    });
+  }
+  now = next;
+  time.setAttribute('aria-label', `${next.slice(0, 2)}시 ${next.slice(2)}분`);
+}
+
+let timer;
+function tick(animate) {
+  clearTimeout(timer);
+  const d = new Date();
+  show([d.getHours(), d.getMinutes()].map((n) => String(n).padStart(2, '0')).join(''), animate);
+  const due = d.setSeconds(60, 0);
+  /* 1초 넘게 늦었으면 앱이 멈췄다 돌아온 것이므로 전환 없이 표시한다. */
+  timer = setTimeout(() => tick(Date.now() - due < 1000), due - Date.now());
+  keepAwake();
+}
+
+let lock;
+const visible = () => document.visibilityState === 'visible';
+const awake = () => !!lock && !lock.released;
+/* 매분 다시 부르므로, 앱 복귀 직후의 요청이 실패해도 스스로 회복한다. */
+async function keepAwake() {
+  if (!visible() || awake()) return;
+  try {
+    lock = await navigator.wakeLock.request('screen');
+  } catch {}
+}
+
+document.addEventListener('visibilitychange', () => visible() ? tick(false) : clearTimeout(timer));
+tick(false);
+navigator.serviceWorker?.register('sw.js');
+</script>
+</body>
+</html>
