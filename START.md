@@ -5,7 +5,7 @@
 3. 아래 문장을 붙여넣는다.
 
 ```
-docs/plan.md와 docs/design.md를 읽고 탁상시계 PWA를 구현해 줘.
+docs/plan.md와 docs/design.md를 읽고 JustClock PWA를 구현해 줘.
 reference/transition.html의 디자인과 전환을 그대로 살려 줘.
 끝나면 완료 기준 중 여기서 확인할 수 있는 것은 확인하고,
 iPhone에서 내가 직접 확인할 항목을 정리해 줘.

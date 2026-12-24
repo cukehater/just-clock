@@ -1,5 +1,5 @@
 /* 저장된 파일을 고치면 이 버전을 올려야 기기에 반영된다. */
-const CACHE = 'just-clock-v1';
+const CACHE = 'just-clock-v2';
 const FILES = [
   './',
   'manifest.webmanifest',

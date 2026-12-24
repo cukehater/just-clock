@@ -1,6 +1,6 @@
 {
-  "name": "탁상시계",
-  "short_name": "탁상시계",
+  "name": "JustClock",
+  "short_name": "JustClock",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

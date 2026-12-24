@@ -1,4 +1,4 @@
-# 탁상시계 PWA 기획서
+# JustClock PWA 기획서
 
 ## Context (배경)
 

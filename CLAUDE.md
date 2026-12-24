@@ -1,4 +1,4 @@
-# 탁상시계 PWA
+# JustClock PWA
 
 iPhone을 세워 두고 멀리서 시간을 읽는 한 화면짜리 웹앱이다.
 
